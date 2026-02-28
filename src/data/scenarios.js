@@ -84,9 +84,9 @@ export const scenarios = [
     },
     {
         skill: 'Professionalism',
-        title: 'Covering a Colleague's Mistake',
+        title: "Covering a Colleague's Mistake",
         description:
-        "A teammate made an error that affected a client, and they asked you to stay quiet about it. Your manager just asked you directly what happened. What do you say?",
+            "A teammate made an error that affected a client, and they asked you to stay quiet about it. Your manager just asked you directly what happened. What do you say?",
     },
 
     // ── Emotional Control ──────────────────────────────────────────
