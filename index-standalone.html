@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>SocialOS</title>
+    <!-- Use Babel and React from CDN since we can't run npm install on this Windows machine -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="./src/index.css">
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <!-- Combine all React components into one script for CDN Babel to parse -->
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        // --- COMPONENTS ---
+
+        function SkillBar({ name, percent, color }) {
+            return (
+                <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.875rem', fontWeight: 600 }}>
+                        <span>{name}</span>
+                        <span>{percent}%</span>
+                    </div>
+                    <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
+                        <div style={{ width: `${percent}%`, height: '100%', background: color, transition: 'width 1s ease' }}></div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Dashboard({ setCurrentMode }) {
+            return (
+                <div style={{ animation: 'fadeIn 0.5s ease' }}>
+                    <div className="card" style={{ marginBottom: '24px', textAlign: 'center' }}>
+                        <h2>Dashboard</h2>
+                        <p style={{ color: 'var(--color-text-muted)' }}>Welcome back! You're on a 5-day streak.</p>
+
+                        <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', margin: '24px 0', flexWrap: 'wrap' }}>
+                            <div style={{ textAlign: 'center' }}>
+                                <div style={{ fontSize: '2.5rem', fontWeight: 'bold', color: 'var(--learning-primary)' }}>1,250</div>
+                                <div style={{ fontSize: '0.875rem', color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>Total XP</div>
+                            </div>
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginTop: '24px' }}>
+                            <button className="btn" style={{ background: 'var(--learning-primary)', color: '#fff', padding: '16px' }} onClick={() => setCurrentMode('learning')}>
+                                Learning Mode (Train)
+                            </button>
+                            <button className="btn" style={{ background: 'var(--vent-primary)', color: '#fff', padding: '16px' }} onClick={() => setCurrentMode('vent')}>
+                                Vent Mode (Process)
+                            </button>
+                            <button className="btn" style={{ background: 'var(--advice-primary)', color: '#fff', padding: '16px' }} onClick={() => setCurrentMode('advice')}>
+                                Advice Mode (Direct)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <h3 style={{ marginBottom: '16px' }}>Skill Progress</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                            <SkillBar name="Assertiveness" percent={65} color="var(--advice-primary)" />
+                            <SkillBar name="Emotional Control" percent={80} color="var(--vent-primary)" />
+                            <SkillBar name="Professionalism" percent={45} color="var(--learning-primary)" />
+                            <SkillBar name="Clarity" percent={70} color="var(--learning-primary)" />
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function LearningMode({ setCurrentMode }) {
+            const scenarios = [
+                { id: 1, skill: "Assertiveness", title: "Group Project Conflict", desc: "Your group partner hasn't done their part of the presentation, and it's due in two days. You need to confront them without causing an argument that stalls the work." },
+                { id: 2, skill: "Professionalism", title: "Emailing a Teacher", desc: "You received a lower grade than expected on an essay because the teacher missed the second page. Write an email asking them to re-evaluate it." },
+                { id: 3, skill: "Emotional Control", title: "Handling Gossip", desc: "A close friend tells you that someone in your math class has been spreading a rumor about you. You see the rumor-starter in the hallway. What do you say?" },
+                { id: 4, skill: "Setting Boundaries", title: "The Moocher", desc: "Your friend asks to 'borrow' lunch money for the 4th time this week, but they never pay you back. They are asking again right now in front of others." },
+                { id: 5, skill: "Conflict Handling", title: "The Interruption", desc: "During a club meeting, you're presenting an idea you worked hard on. Another member completely talks over you and tries to take credit for a similar idea." },
+                { id: 6, skill: "Clarity", title: "Declining an Invitation", desc: "A person you are friendly with but don't want to hang out with outside of school invites you to their house this weekend. You want to decline politely but firmly." },
+                { id: 7, skill: "Social Awareness", title: "The Bad Haircut", desc: "Your friend just got a terrible haircut. They are clearly insecure about it and ask you, 'Be honest, does it look awful?'" },
+                { id: 8, skill: "Assertiveness", title: "Returning an Item", desc: "You bought a jacket at a local store, but when you got home, you realized the zipper is broken. You are at the register returning it, but the cashier says 'all sales are final.'" },
+                { id: 9, skill: "Professionalism", title: "The Job Interview", desc: "You are being interviewed for a summer job at a cafe. The manager asks: 'What is your biggest weakness, and how do you handle it?'" },
+                { id: 10, skill: "Emotional Control", title: "Unfair Coach", desc: "Your sports coach benches you for a crucial game because of a mistake someone else made. You are angry but need to address it respectfully." },
+                { id: 11, skill: "Setting Boundaries", title: "Parenting Conflict", desc: "Your parents are demanding you quit a club you love because your grades dropped slightly, even though the club isn't taking up much time. How do you negotiate?" },
+                { id: 12, skill: "Clarity", title: "The Apology", desc: "You accidentally broke a friend's expensive headphones. You need to apologize and figure out how to make it right." },
+                { id: 13, skill: "Conflict Handling", title: "The Flaking Friend", desc: "You and a friend made plans to study for a big test. They text you 10 minutes before saying 'Sorry, can't make it, hanging with someone else.' This is the third time." },
+                { id: 14, skill: "Social Awareness", title: "Joining a Group", desc: "You are placed in a group project with three people who are already best friends. They are talking amongst themselves and ignoring the project." },
+                { id: 15, skill: "Professionalism", title: "Resigning from a Job", desc: "You need to quit your part-time job because school is getting too stressful, but you want to leave on good terms." },
+                { id: 16, skill: "Assertiveness", title: "The Undermining Co-worker", desc: "At your part-time job, a coworker constantly treats you like you don't know what you're doing, even though you were hired at the same time." },
+                { id: 17, skill: "Emotional Control", title: "Public Embarrassment", desc: "A teacher loudly calls you out in front of the whole class for talking, even though it was the person behind you." },
+                { id: 18, skill: "Setting Boundaries", title: "The Pressure Cooker", desc: "You're at a party and someone you want to impress is heavily pressuring you to do something you are uncomfortable with." },
+                { id: 19, skill: "Clarity", title: "Explaining a Mistake", desc: "You were supposed to pick up your younger sibling from practice but completely forgot. Your parents are furious. What do you say?" },
+                { id: 20, skill: "Conflict Handling", title: "The Jealous Partner", desc: "Your significant other is upset because you've been spending a lot of time studying with a classmate they don't like." },
+                { id: 21, skill: "Social Awareness", title: "The Over-sharer", desc: "An acquaintance starts venting to you about very heavy, traumatic personal issues in the middle of a busy lunchroom. You feel overwhelmed." },
+                { id: 22, skill: "Professionalism", title: "Networking Intro", desc: "You are at a college fair and want to introduce yourself to the recruiter for your dream school." },
+                { id: 23, skill: "Assertiveness", title: "The Incorrect Order", desc: "You are at a restaurant and the server brings you the completely wrong food, but you are extremely anxious about sending it back." },
+                { id: 24, skill: "Emotional Control", title: "The Online Troll", desc: "Someone leaves a very mean, targeted comment on a video you posted online that you were proud of." },
+                { id: 25, skill: "Setting Boundaries", title: "The Venting Dump", desc: "A friend uses you as their personal therapist 24/7, texting you paragraphs of drama, but never asks how you are doing." }
+            ];
+
+            const [currentScenario, setCurrentScenario] = useState(scenarios[0]);
+            const [response, setResponse] = useState('');
+            const [feedback, setFeedback] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+            const [errorMsg, setErrorMsg] = useState('');
+
+            const loadNewScenario = () => {
+                const randomIdx = Math.floor(Math.random() * scenarios.length);
+                setCurrentScenario(scenarios[randomIdx]);
+                setResponse('');
+                setFeedback(null);
+                setErrorMsg('');
+            };
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!response.trim()) return;
+
+                const apiKey = "AIzaSyATTJ1v6EK2HIEihAEIBaKTaHkGCm3sDOU";
+
+                setIsLoading(true);
+                setErrorMsg('');
+
+                const prompt = `You are an objective communication skills trainer for teenagers. A user is practicing the skill of "${currentScenario.skill}". 
+Scenario: ${currentScenario.desc}
+The user's response was: "${response}"
+
+Analyze their response. Reply with valid JSON strictly following this schema:
+{
+    "score": number (0-100 indicating maturity/effectiveness),
+    "well": "1-2 sentences on what they did right",
+    "improve": "1-2 sentences on what could be better",
+    "improvedVersion": "A realistic, optimal response they could have said instead",
+    "reasoning": "1-2 sentences on why the improved version works better"
+}
+Ensure there are no markdown backticks wrapping the output. Return ONLY the JSON object.`;
+
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { response_mime_type: "application/json" }
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errorData = await res.json().catch(() => ({}));
+                        throw new Error(errorData.error?.message || `HTTP error ${res.status}`);
+                    }
+
+                    const data = await res.json();
+                    const textContent = data.candidates[0].content.parts[0].text;
+                    const parsed = JSON.parse(textContent);
+                    setFeedback(parsed);
+                } catch (err) {
+                    setErrorMsg("Error generating feedback: " + err.message);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            return (
+                <div style={{ animation: 'fadeIn 0.5s ease', background: 'var(--learning-bg)', minHeight: '100vh', margin: '-24px', padding: '24px', borderRadius: 'var(--radius-lg)' }}>
+                    <button className="btn" style={{ background: 'var(--color-surface)', border: '1px solid #e2e8f0', marginBottom: '24px', color: 'var(--color-text)', padding: '8px 16px', fontSize: '0.9rem' }} onClick={() => setCurrentMode('dashboard')}>&larr; Back to Dashboard</button>
+                    <div className="card" style={{ borderTop: '4px solid var(--learning-primary)', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <div style={{ display: 'inline-block', background: 'var(--learning-secondary)', color: 'var(--learning-primary)', padding: '4px 12px', borderRadius: '16px', fontSize: '0.8rem', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '1px' }}>Skill: {currentScenario.skill}</div>
+                            <button className="btn" style={{ background: 'transparent', color: 'var(--learning-primary)', padding: '4px 8px', fontSize: '0.9rem', border: '1px solid var(--learning-primary)' }} onClick={loadNewScenario}>Switch Scenario</button>
+                        </div>
+
+                        <h2 style={{ color: 'var(--learning-primary)', marginBottom: '16px' }}>Scenario: {currentScenario.title}</h2>
+                        <p style={{ fontSize: '1.1rem', lineHeight: 1.6, color: 'var(--color-text)' }}>{currentScenario.desc}</p>
+
+                        {!feedback ? (
+                            <form onSubmit={handleSubmit} style={{ marginTop: '32px' }}>
+                                <label style={{ display: 'block', marginBottom: '12px', fontWeight: 600 }}>What is your response?</label>
+                                <textarea
+                                    value={response}
+                                    onChange={(e) => setResponse(e.target.value)}
+                                    style={{ width: '100%', height: '140px', padding: '16px', borderRadius: 'var(--radius-md)', border: '2px solid var(--learning-secondary)', fontSize: '1rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+                                    placeholder="Type your response naturally..."
+                                    disabled={isLoading}
+                                />
+                                {errorMsg && (
+                                    <div style={{ color: '#c53030', backgroundColor: '#fed7d7', padding: '12px', borderRadius: 'var(--radius-sm)', marginTop: '12px', fontSize: '0.9rem' }}>
+                                        {errorMsg}
+                                    </div>
+                                )}
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '16px' }}>
+                                    <button type="submit" className="btn" style={{ background: 'var(--learning-primary)', color: '#fff', opacity: isLoading ? 0.7 : 1 }} disabled={isLoading}>
+                                        {isLoading ? 'Analyzing...' : 'Submit for Analysis'}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div style={{ marginTop: '32px', animation: 'fadeIn 0.8s ease' }}>
+                                <div style={{ background: 'var(--learning-acc-yellow)', padding: '24px', borderRadius: 'var(--radius-md)', marginBottom: '24px' }}>
+                                    <h3 style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-text)' }}>
+                                        <span style={{ background: 'var(--learning-primary)', color: '#fff', padding: '4px 8px', borderRadius: 'var(--radius-sm)', fontSize: '1rem' }}>Score: {feedback.score}/100</span>
+                                        Feedback Analysis
+                                    </h3>
+                                    <p style={{ lineHeight: 1.5, marginBottom: '12px' }}><strong>What you did well:</strong> {feedback.well}</p>
+                                    <p style={{ lineHeight: 1.5 }}><strong>What needs improvement:</strong> {feedback.improve}</p>
+                                </div>
+                                <div style={{ background: 'var(--color-surface)', border: '2px solid var(--learning-secondary)', padding: '24px', borderRadius: 'var(--radius-md)' }}>
+                                    <h3 style={{ marginBottom: '16px', color: 'var(--learning-primary)', fontSize: '1.1rem' }}>The Optimal Response</h3>
+                                    <p style={{ fontStyle: 'italic', fontSize: '1.2rem', lineHeight: 1.6, color: 'var(--color-text)' }}>"{feedback.improvedVersion}"</p>
+                                    <div style={{ marginTop: '20px', padding: '16px', background: '#f8fbff', borderRadius: 'var(--radius-sm)' }}>
+                                        <p style={{ fontSize: '0.95rem', color: 'var(--color-text-muted)', lineHeight: 1.5 }}><strong>Why it works better:</strong> {feedback.reasoning}</p>
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'center', marginTop: '32px' }}>
+                                    <button className="btn" style={{ background: 'var(--learning-primary)', color: '#fff' }} onClick={loadNewScenario}>Next Scenario</button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function VentMode({ setCurrentMode }) {
+            const [messages, setMessages] = useState([
+                { role: 'ai', text: "I'm here to listen. What's on your mind? You can be completely honest and messy here.", isGuided: false }
+            ]);
+            const [input, setInput] = useState('');
+            const [isLoading, setIsLoading] = useState(false);
+            const [errorMsg, setErrorMsg] = useState('');
+            const messagesEndRef = useRef(null);
+
+            const scrollToBottom = () => {
+                messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            };
+
+            useEffect(() => {
+                scrollToBottom();
+            }, [messages]);
+
+            const handleSend = async (e) => {
+                e.preventDefault();
+                if (!input.trim() || isLoading) return;
+
+                const apiKey = "AIzaSyATTJ1v6EK2HIEihAEIBaKTaHkGCm3sDOU";
+
+                const userMsg = input;
+                const newMessages = [...messages, { role: 'user', text: userMsg }];
+                setMessages(newMessages);
+                setInput('');
+                setIsLoading(true);
+                setErrorMsg('');
+
+                // Format history for Gemini
+                const historyStr = newMessages.map(m => `${m.role === 'ai' ? 'Therapist' : 'User'}: ${m.text}`).join('\n');
+
+                const prompt = `You are a highly empathetic, validating, and gentle mentor for a teenager who is currently venting.
+Your goal is to validate their feelings, help them identify the core issue, and gently guide them toward emotional regulation. 
+DO NOT give direct, harsh advice. DO NOT sound like a robot. Keep your responses to 1-3 short sentences.
+Maintain the persona across this conversation history:
+${historyStr}
+
+Therapist:`;
+
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }]
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errorData = await res.json().catch(() => ({}));
+                        throw new Error(errorData.error?.message || `HTTP error ${res.status}`);
+                    }
+
+                    const data = await res.json();
+                    let responseText = data.candidates[0].content.parts[0].text.trim();
+                    // Clean up any weird prefixes the model might add
+                    responseText = responseText.replace(/^Therapist:\s*/i, '');
+
+                    setMessages(prev => [...prev, {
+                        role: 'ai',
+                        text: responseText,
+                        isGuided: true
+                    }]);
+                } catch (err) {
+                    setErrorMsg("Error connecting to AI: " + err.message);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            return (
+                <div style={{ animation: 'fadeIn 0.5s ease', background: 'var(--vent-bg)', height: '100vh', margin: '-24px', padding: '24px', borderRadius: 'var(--radius-lg)', display: 'flex', flexDirection: 'column' }}>
+                    <button className="btn" style={{ alignSelf: 'flex-start', background: 'var(--color-surface)', border: '1px solid #e2e8f0', marginBottom: '24px', color: 'var(--color-text)', padding: '8px 16px', fontSize: '0.9rem' }} onClick={() => setCurrentMode('dashboard')}>&larr; Back to Dashboard</button>
+                    <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', borderTop: '4px solid var(--vent-primary)', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05)', overflow: 'hidden' }}>
+                        <h2 style={{ color: 'var(--vent-primary)', marginBottom: '8px' }}>Vent Space</h2>
+                        <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', marginBottom: '8px' }}>Guided emotional processing. Safe and non-judgmental.</p>
+
+                        {errorMsg && (
+                            <div style={{ color: '#c53030', backgroundColor: '#fed7d7', padding: '12px', borderRadius: 'var(--radius-sm)', marginBottom: '16px', fontSize: '0.9rem' }}>
+                                {errorMsg}
+                            </div>
+                        )}
+
+                        <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px', paddingRight: '8px' }}>
+                            {messages.map((msg, i) => (
+                                <div key={i} style={{
+                                    alignSelf: msg.role === 'user' ? 'flex-end' : 'flex-start',
+                                    background: msg.role === 'user' ? 'var(--vent-primary)' : (msg.isGuided ? 'var(--vent-secondary)' : 'var(--color-bg)'),
+                                    color: msg.role === 'user' ? '#fff' : 'var(--color-text)',
+                                    padding: '16px',
+                                    borderRadius: 'var(--radius-md)',
+                                    maxWidth: '85%',
+                                    lineHeight: 1.5,
+                                    borderBottomLeftRadius: msg.role === 'ai' ? 0 : 'var(--radius-md)',
+                                    borderBottomRightRadius: msg.role === 'user' ? 0 : 'var(--radius-md)',
+                                    boxShadow: 'var(--shadow-sm)'
+                                }}>
+                                    {msg.text}
+                                </div>
+                            ))}
+                            {isLoading && (
+                                <div style={{ alignSelf: 'flex-start', background: 'var(--vent-secondary)', color: 'var(--color-text)', padding: '16px', borderRadius: 'var(--radius-md)', borderBottomLeftRadius: 0 }}>
+                                    <span style={{ animation: 'blink 1.4s infinite both' }}>...</span>
+                                </div>
+                            )}
+                            <div ref={messagesEndRef} />
+                        </div>
+
+                        <form onSubmit={handleSend} style={{ display: 'flex', gap: '12px' }}>
+                            <input
+                                type="text"
+                                value={input}
+                                onChange={(e) => setInput(e.target.value)}
+                                style={{ flex: 1, padding: '16px', borderRadius: 'var(--radius-lg)', border: '2px solid var(--vent-acc-blue)', fontSize: '1rem', outline: 'none', fontFamily: 'inherit' }}
+                                placeholder="Type how you feel..."
+                            />
+                            <button type="submit" className="btn" style={{ background: 'var(--vent-primary)', color: '#fff', borderRadius: '50%', width: '54px', height: '54px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        }
+
+        function AdviceMode({ setCurrentMode }) {
+            const [context, setContext] = useState('');
+            const [plan, setPlan] = useState('');
+            const [feedback, setFeedback] = useState(null);
+
+            const [isLoading, setIsLoading] = useState(false);
+            const [errorMsg, setErrorMsg] = useState('');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!context.trim() || !plan.trim() || isLoading) return;
+
+                const apiKey = "AIzaSyATTJ1v6EK2HIEihAEIBaKTaHkGCm3sDOU";
+
+                setIsLoading(true);
+                setErrorMsg('');
+
+                const prompt = `You are a direct, honest, and highly strategic Reality Check AI for a teenager.
+Context of the situation: "${context}"
+The teen's planned action: "${plan}"
+
+Analyze their planned action for social risks and ego-driven motives. Reply with valid JSON strictly following this schema:
+{
+    "risk": "1-2 sentences bluntly identifying the high-level social risk of their plan.",
+    "immaturity": "1-2 sentences calling out if this decision is ego-driven, impulsive, or immature.",
+    "strategy": "A smarter, more effective strategy to handle the situation long-term.",
+    "phrasing": "The exact script/sentence they should say instead."
+}
+Ensure there are no markdown backticks wrapping the output. Return ONLY the JSON object.`;
+
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { response_mime_type: "application/json" }
+                        })
+                    });
+
+                    if (!res.ok) {
+                        const errorData = await res.json().catch(() => ({}));
+                        throw new Error(errorData.error?.message || `HTTP error ${res.status}`);
+                    }
+
+                    const data = await res.json();
+                    const textContent = data.candidates[0].content.parts[0].text;
+                    const parsed = JSON.parse(textContent);
+                    setFeedback(parsed);
+                } catch (err) {
+                    setErrorMsg("Error generating advice: " + err.message);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            return (
+                <div style={{ animation: 'fadeIn 0.5s ease', background: 'var(--advice-bg)', minHeight: '100vh', margin: '-24px', padding: '24px', borderRadius: 'var(--radius-lg)' }}>
+                    <button className="btn" style={{ background: 'var(--color-surface)', border: '1px solid #e2e8f0', marginBottom: '24px', color: 'var(--color-text)', padding: '8px 16px', fontSize: '0.9rem' }} onClick={() => setCurrentMode('dashboard')}>&larr; Back to Dashboard</button>
+                    <div className="card" style={{ borderTop: '4px solid var(--advice-primary)', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05)' }}>
+                        <h2 style={{ color: 'var(--advice-primary)', marginBottom: '8px' }}>Reality Check</h2>
+                        <p style={{ color: 'var(--color-text-muted)', marginBottom: '32px' }}>Direct, honest, strategic feedback on your planned action. Effectiveness over comfort.</p>
+
+                        {!feedback ? (
+                            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                                <div>
+                                    <label style={{ display: 'block', marginBottom: '12px', fontWeight: 600 }}>What is the context?</label>
+                                    <textarea
+                                        value={context}
+                                        onChange={(e) => setContext(e.target.value)}
+                                        style={{ width: '100%', height: '100px', padding: '16px', borderRadius: 'var(--radius-md)', border: '2px solid var(--advice-secondary)', fontSize: '1rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+                                        placeholder="E.g., My friend has been making passive-aggressive comments all week..."
+                                        disabled={isLoading}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={{ display: 'block', marginBottom: '12px', fontWeight: 600 }}>What do you plan to do or say about it?</label>
+                                    <textarea
+                                        value={plan}
+                                        onChange={(e) => setPlan(e.target.value)}
+                                        style={{ width: '100%', height: '120px', padding: '16px', borderRadius: 'var(--radius-md)', border: '2px solid var(--advice-secondary)', fontSize: '1rem', outline: 'none', resize: 'vertical', fontFamily: 'inherit' }}
+                                        placeholder="E.g., I'm going to text them a huge paragraph calling them out..."
+                                        disabled={isLoading}
+                                    />
+                                </div>
+                                {errorMsg && (
+                                    <div style={{ color: '#c53030', backgroundColor: '#fed7d7', padding: '12px', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}>
+                                        {errorMsg}
+                                    </div>
+                                )}
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
+                                    <button type="submit" className="btn" style={{ background: 'var(--advice-primary)', color: '#fff', padding: '16px 32px', fontSize: '1.1rem', opacity: isLoading ? 0.7 : 1 }} disabled={isLoading}>
+                                        {isLoading ? 'Analyzing Risk...' : 'Get Straight Advice'}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div style={{ marginTop: '32px', animation: 'fadeIn 0.8s ease' }}>
+                                <div style={{ display: 'grid', gap: '20px' }}>
+                                    <div style={{ background: 'var(--advice-acc-red)', padding: '24px', borderRadius: 'var(--radius-md)' }}>
+                                        <h4 style={{ color: '#c53030', marginBottom: '12px', textTransform: 'uppercase', fontSize: '0.85rem', letterSpacing: '1px', fontWeight: 800 }}>Social Risk Assessment</h4>
+                                        <p style={{ color: '#742a2a', lineHeight: 1.5 }}>{feedback.risk}</p>
+                                    </div>
+                                    <div style={{ background: 'var(--color-surface)', border: '2px solid var(--advice-secondary)', padding: '24px', borderRadius: 'var(--radius-md)' }}>
+                                        <h4 style={{ color: 'var(--advice-primary)', marginBottom: '12px', textTransform: 'uppercase', fontSize: '0.85rem', letterSpacing: '1px', fontWeight: 800 }}>Maturity & Ego Callout</h4>
+                                        <p style={{ color: 'var(--color-text)', lineHeight: 1.5 }}>{feedback.immaturity}</p>
+                                    </div>
+                                    <div style={{ background: 'var(--advice-secondary)', padding: '24px', borderRadius: 'var(--radius-md)' }}>
+                                        <h4 style={{ color: '#9c4221', marginBottom: '12px', textTransform: 'uppercase', fontSize: '0.85rem', letterSpacing: '1px', fontWeight: 800 }}>Smarter Strategy</h4>
+                                        <p style={{ color: '#7b341e', lineHeight: 1.5 }}>{feedback.strategy}</p>
+                                    </div>
+                                    <div style={{ background: '#1a202c', color: '#fff', padding: '32px', borderRadius: 'var(--radius-md)', textAlign: 'center', boxShadow: 'var(--shadow-md)' }}>
+                                        <h4 style={{ color: '#a0aec0', marginBottom: '16px', textTransform: 'uppercase', fontSize: '0.85rem', letterSpacing: '1px', fontWeight: 600 }}>Optimal Phrasing</h4>
+                                        <p style={{ fontSize: '1.4rem', fontStyle: 'italic', fontWeight: 500 }}>{feedback.phrasing}</p>
+                                    </div>
+                                </div>
+                                <div style={{ display: 'flex', justifyContent: 'center', marginTop: '32px' }}>
+                                    <button className="btn" style={{ background: 'var(--advice-primary)', color: '#fff' }} onClick={() => { setFeedback(null); setPlan(''); setContext(''); }}>Assess Another Action</button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [currentMode, setCurrentMode] = useState('dashboard');
+            const [isDarkMode, setIsDarkMode] = useState(() => {
+                const savedMode = localStorage.getItem('darkMode');
+                return savedMode ? JSON.parse(savedMode) : false;
+            });
+
+            useEffect(() => {
+                if (isDarkMode) {
+                    document.body.classList.add('dark-theme');
+                } else {
+                    document.body.classList.remove('dark-theme');
+                }
+                localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
+            }, [isDarkMode]);
+
+            const toggleDarkMode = () => setIsDarkMode(!isDarkMode);
+
+            return (
+                <div style={{ padding: '24px', maxWidth: '800px', margin: '0 auto', transition: 'all 0.3s ease' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
+                        <button
+                            className="btn"
+                            onClick={toggleDarkMode}
+                            style={{
+                                background: 'transparent',
+                                border: '1px solid var(--color-text-muted)',
+                                color: 'var(--color-text)',
+                                padding: '8px 16px',
+                                fontSize: '0.9rem',
+                                borderRadius: '20px'
+                            }}
+                        >
+                            {isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode'}
+                        </button>
+                    </div>
+
+                    {currentMode === 'dashboard' && (
+                        <header style={{ marginBottom: '40px', animation: 'fadeIn 0.5s ease', textAlign: 'center' }}>
+                            <h1 style={{ fontSize: '3rem', fontWeight: 800, background: 'linear-gradient(90deg, var(--vent-primary), var(--advice-primary))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '8px' }}>SocialOS</h1>
+                            <p style={{ color: 'var(--color-text-muted)', fontSize: '1.2rem', fontWeight: 500 }}>Your Communication Skill Gym</p>
+                        </header>
+                    )}
+
+                    <main>
+                        {currentMode === 'dashboard' && <Dashboard setCurrentMode={setCurrentMode} />}
+                        {currentMode === 'learning' && <LearningMode setCurrentMode={setCurrentMode} />}
+                        {currentMode === 'vent' && <VentMode setCurrentMode={setCurrentMode} />}
+                        {currentMode === 'advice' && <AdviceMode setCurrentMode={setCurrentMode} />}
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(
+            <React.StrictMode>
+                <App />
+            </React.StrictMode>
+        );
+    </script>
+</body>
+
+</html>
